@@ -518,24 +518,24 @@ void loop() {
   <div class="box warn"><span class="t">敲击没反应</span>代码里搜 <code>VIB_ACTIVE</code>，把 <code>#define VIB_ACTIVE HIGH</code> 改成 <code>LOW</code> 再重新编译——各厂家 SW-420 电平相反。</div>
 
   <h3>已搭好的环境（无需管理员权限）</h3>
-  <p>全部在 <code>D:/WorkBuddy/2026-12-22-13-39-43/tools/arduino-cli/</code>：绿色版 arduino-cli 1.6.1 + ESP32 核心 2.0.17 + Adafruit GFX/ST7789/BusIO 库。数据都在工作区，不写系统盘。</p>
+  <p>全部在 <code>D:/me-code/tools/arduino-cli/</code>：绿色版 arduino-cli 1.6.1 + ESP32 核心 2.0.17 + Adafruit GFX/ST7789/BusIO 库。数据都在工作区，不写系统盘。</p>
 
   <h3>烧录（插上 USB 后先查串口）</h3>
-  <pre><code>cd "D:/WorkBuddy/2026-12-22-13-39-43/tools/arduino-cli"
+  <pre><code>cd "D:/me-code/tools/arduino-cli"
 ./arduino-cli.exe --config-file arduino-cli.yaml board list   # 查 COM 号
 
 # 方式A：合并固件一条命令烧录（COM3 换成你的串口）
-ESPTOOL="D:/WorkBuddy/2026-12-22-13-39-43/tools/arduino-cli/data/packages/esp32/tools/esptool_py/4.5.1/esptool.exe"
+ESPTOOL="D:/me-code/tools/arduino-cli/data/packages/esp32/tools/esptool_py/4.5.1/esptool.exe"
 "$ESPTOOL" --chip esp32s3 --port COM3 -b 460800 write_flash 0x0 \
-  "D:/WorkBuddy/2026-12-22-13-39-43/cybertank/赛博鱼缸-四键振动版-合并固件.bin"
+  "D:/me-code/cybertank/赛博鱼缸-四键振动版-合并固件.bin"
 
 # 方式B：改代码后重新编译+上传
 ./arduino-cli.exe --config-file arduino-cli.yaml compile \
   --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,CDCOnBoot=cdc \
-  "D:/WorkBuddy/2026-12-22-13-39-43/cybertank/CyberTank"
+  "D:/me-code/cybertank/CyberTank"
 ./arduino-cli.exe --config-file arduino-cli.yaml upload \
   --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,CDCOnBoot=cdc \
-  -p COM3 "D:/WorkBuddy/2026-12-22-13-39-43/cybertank/CyberTank"</code></pre>
+  -p COM3 "D:/me-code/cybertank/CyberTank"</code></pre>
 
   <div class="box ok"><span class="t">文件都在哪</span>改造后源码 <code>cybertank/CyberTank/CyberTank.ino</code>；合并固件 <code>cybertank/赛博鱼缸-四键振动版-合并固件.bin</code>；完整说明 <code>cybertank/改造说明与烧录指南.md</code>（含接线表、三种烧录方式、故障排查）。</div>
 </section>
