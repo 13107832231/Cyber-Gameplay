@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>赛博鱼缸 · 四套表演效果预览</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 36px;
+    background: #070b0c; color: #dfe9e6;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 650; }
+  .sub { color: #7f9490; font-size: 13px; margin-bottom: 22px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1040px; }
+  .card {
+    background: #0e1517; border: 1px solid #1b2a2b; border-radius: 14px;
+    padding: 14px; overflow: hidden;
+  }
+  .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .num {
+    width: 24px; height: 24px; border-radius: 7px; background: #1e5c53;
+    color: #dffaf3; font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .name { font-size: 16px; font-weight: 650; }
+  .key {
+    margin-left: auto; font: 600 12px ui-monospace, monospace;
+    color: #6fe3cf; border: 1px solid #234043; border-radius: 999px; padding: 3px 9px;
+  }
+  img {
+    display: block; width: 100%; aspect-ratio: 1 / 1;
+    image-rendering: pixelated; border: 1px solid #1b2a2b; border-radius: 8px;
+  }
+  .desc { color: #9fd3c8; font-size: 12.5px; line-height: 1.6; margin-top: 10px; }
+  .foot {
+    margin-top: 22px; max-width: 1040px; color: #7f9490; font-size: 12px;
+    line-height: 1.8; border-top: 1px solid #1b2a2b; padding-top: 14px;
+  }
+  code { color: #6fe3cf; }
+</style>
+</head>
+<body>
+  <h1>赛博鱼缸 · 四套按键表演效果预览</h1>
+  <div class="sub">按源码真实精灵数据与表演算法离线渲染（240×240 方屏 3× 放大）· 与真机画面一致</div>
+  <div class="grid">
+    <div class="card">
+      <div class="head"><span class="num">1</span><span class="name">蹦迪舞</span><span class="key">K2 短按</span></div>
+      <img src="show_dance.png" alt="蹦迪舞">
+      <div class="desc">生物错拍上下跳跃、左右摇摆扭身，上升的音符 + 底部节奏灯带；饿趴底的也会站起来跳。</div>
+    </div>
+    <div class="card">
+      <div class="head"><span class="num">2</span><span class="name">白爱心告白</span><span class="key">K3 短按</span></div>
+      <img src="show_heart.png" alt="白爱心告白">
+      <div class="desc">鱼群沿心形曲线排布缓缓旋转，白色像素爱心雨飘落，顶部大爱心随心跳一胀一缩。</div>
+    </div>
+    <div class="card">
+      <div class="head"><span class="num">3</span><span class="name">转圈巡游</span><span class="key">K3 长按 3 秒</span></div>
+      <img src="show_parade.png" alt="转圈巡游">
+      <div class="desc">鱼群沿椭圆跑道同步环游，身体朝向跟随运动切线，环绕彩带与中央旋转星环。</div>
+    </div>
+    <div class="card">
+      <div class="head"><span class="num">4</span><span class="name">泡泡烟花秀</span><span class="key">K4 短按</span></div>
+      <img src="show_firework.png" alt="泡泡烟花秀">
+      <div class="desc">鱼群上浮列队，底部气泡喷泉持续上涌，两朵彩色烟花在空中交替绽放。</div>
+    </div>
+  </div>
+  <div class="foot">
+    每套表演约 9 秒，淡入淡出自动结束并回到正常游动；只叠加视觉姿态与特效，<b>不影响成长、饥饿与存档</b>，期间照常可投喂。
+    想改时长搜 <code>SHOW_DURATION_MS</code>，想改特效颜色搜 <code>drawShowFx()</code>，想改舞步幅度搜 <code>applyShowPose()</code>。
+  </div>
+</body>
+</html>

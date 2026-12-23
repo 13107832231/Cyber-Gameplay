@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>赛博鱼缸 · 六大场景效果预览</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 36px;
+    background: #070b0c; color: #dfe9e6;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 650; }
+  .sub { color: #7f9490; font-size: 13px; margin-bottom: 22px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 1080px; }
+  .card {
+    background: #0e1517; border: 1px solid #1b2a2b; border-radius: 14px;
+    padding: 13px; overflow: hidden;
+  }
+  .head { display: flex; align-items: baseline; gap: 9px; margin-bottom: 10px; }
+  .num {
+    width: 22px; height: 22px; border-radius: 7px; background: #1e5c53;
+    color: #dffaf3; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .name { font-size: 15px; font-weight: 650; }
+  .en {
+    margin-left: auto; font: 600 11px ui-monospace, monospace;
+    color: #6fe3cf; border: 1px solid #234043; border-radius: 999px; padding: 2px 8px;
+  }
+  img {
+    display: block; width: 100%; aspect-ratio: 1 / 1;
+    image-rendering: pixelated; border: 1px solid #1b2a2b; border-radius: 8px;
+  }
+  .desc { color: #9fd3c8; font-size: 12px; line-height: 1.6; margin-top: 9px; }
+  .foot {
+    margin-top: 22px; max-width: 1080px; color: #7f9490; font-size: 12px;
+    line-height: 1.8; border-top: 1px solid #1b2a2b; padding-top: 14px;
+  }
+  code { color: #6fe3cf; }
+</style>
+</head>
+<body>
+  <h1>赛博鱼缸 · 六大场景效果预览</h1>
+  <div class="sub">按源码真实精灵数据与场景绘制算法离线渲染（240×240 方屏 2× 放大）· 与真机画面一致</div>
+  <div class="grid">
+    <div class="card"><div class="head"><span class="num">1</span><span class="name">水草溪流</span><span class="en">STREAM</span></div>
+      <img src="scene_1_stream.png"><div class="desc">深青渐变水体、摇曳水草与石头贝壳，默认场景，最贴近原版生态。</div></div>
+    <div class="card"><div class="head"><span class="num">2</span><span class="name">珊瑚礁</span><span class="en">REEF</span></div>
+      <img src="scene_2_reef.png"><div class="desc">深蓝海水、三色分枝珊瑚与远景礁丘，暖色沙底。</div></div>
+    <div class="card"><div class="head"><span class="num">3</span><span class="name">沉船遗迹</span><span class="en">WRECK</span></div>
+      <img src="scene_3_wreck.png"><div class="desc">墨绿浑水、倾斜船体与桅杆横桁，三扇舷窗缓慢明灭呼吸。</div></div>
+    <div class="card"><div class="head"><span class="num">4</span><span class="name">海底火山</span><span class="en">VOLCANO</span></div>
+      <img src="scene_4_volcano.png"><div class="desc">暗红水体、熔岩口与裂纹，14 颗橙金火星持续上升。</div></div>
+    <div class="card"><div class="head"><span class="num">5</span><span class="name">冰晶洞穴</span><span class="en">ICE CAVE</span></div>
+      <img src="scene_5_ice_cave.png"><div class="desc">冰蓝水体、顶部垂落冰柱与两侧冰壁，16 点飘雪缓缓下落。</div></div>
+    <div class="card"><div class="head"><span class="num">6</span><span class="name">失落神殿</span><span class="en">TEMPLE</span></div>
+      <img src="scene_6_temple.png"><div class="desc">靛紫水体、三根石柱与拱门台阶，柱面金色符文交替明灭。</div></div>
+  </div>
+  <div class="foot">
+    <b>切换方式：</b>长按 K2 三秒打开场景菜单，背景实时预览；<code>K1</code> 上一个、<code>K3</code> 下一个、<code>K2</code> 确认保存、<code>K4</code> 取消还原，30 秒无操作自动退出。<br>
+    场景写入 NVS 断电不丢；串口可直接发 <code>SCENE</code> 或 <code>SCENE 1</code>~<code>SCENE 6</code>。菜单打开期间屏蔽所有长按，不会误触发重置或表演。
+  </div>
+</body>
+</html>

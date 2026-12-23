@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赛博鱼缸 DIY 完整教程 · ESP32-S3 自搓版</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --ink:#1f2733; --sub:#5b6879;
+    --line:#e3e8ef; --brand:#0e7c86; --brand2:#0aa6a6; --accent:#f2994a;
+    --warn-bg:#fff4e8; --warn-line:#f2994a; --ok-bg:#e9f7f2; --ok-line:#1aa37a;
+    --code-bg:#1e2630; --shadow:0 2px 14px rgba(20,40,60,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.75;font-size:15px}
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px 60px}
+
+  header.hero{background:linear-gradient(135deg,#0b3d49 0%,#0e7c86 55%,#0aa6a6 100%);
+    color:#fff;padding:44px 30px 38px;border-radius:0 0 22px 22px;box-shadow:var(--shadow)}
+  .hero .tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+    padding:3px 12px;border-radius:20px;font-size:12px;letter-spacing:1px;margin-bottom:14px}
+  .hero h1{font-size:30px;line-height:1.35;margin-bottom:10px}
+  .hero p{opacity:.92;font-size:14px;max-width:640px}
+  .hero .meta{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+  .hero .meta span{background:rgba(0,0,0,.16);padding:5px 12px;border-radius:8px;font-size:12.5px}
+
+  nav.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 22px;margin:22px 0;box-shadow:var(--shadow)}
+  nav.toc b{font-size:13px;color:var(--sub);letter-spacing:1px}
+  nav.toc ol{margin:10px 0 0 0;padding-left:20px;columns:2;column-gap:30px}
+  nav.toc li{margin:5px 0;break-inside:avoid}
+  nav.toc a{color:var(--brand);text-decoration:none;font-size:14px}
+  nav.toc a:hover{text-decoration:underline}
+
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:24px 26px;margin:18px 0;box-shadow:var(--shadow)}
+  section h2{font-size:20px;color:var(--brand);border-left:4px solid var(--brand2);
+    padding-left:12px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  section h2 .n{background:var(--brand);color:#fff;font-size:13px;width:24px;height:24px;
+    border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+  h3{font-size:16px;margin:18px 0 8px;color:#294052}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px}
+  li{margin:4px 0}
+  code{background:#eef2f6;color:#b1385a;padding:1px 6px;border-radius:5px;font-size:13px;
+    font-family:Consolas,"Courier New",monospace}
+  pre{background:var(--code-bg);color:#d6e2ea;border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:12.5px;line-height:1.6;margin:10px 0}
+  pre code{background:none;color:inherit;padding:0}
+
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#eef4f5;color:#28414b;font-weight:600}
+  tr:nth-child(even) td{background:#fafbfc}
+  td .hi{color:var(--brand);font-weight:700}
+  td .red{color:#d64545;font-weight:700}
+
+  .box{border-radius:10px;padding:14px 16px;margin:12px 0;font-size:14px}
+  .box.warn{background:var(--warn-bg);border-left:4px solid var(--warn-line)}
+  .box.warn b{color:#c9761f}
+  .box.ok{background:var(--ok-bg);border-left:4px solid var(--ok-line)}
+  .box.ok b{color:#0f7f5e}
+  .box .t{display:block;font-weight:700;margin-bottom:4px}
+
+  .steps{counter-reset:s;list-style:none;margin:12px 0 0 0}
+  .steps li{position:relative;padding:12px 14px 12px 52px;margin:10px 0;background:#f8fafc;
+    border:1px solid var(--line);border-radius:10px}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:12px;
+    width:26px;height:26px;background:var(--brand);color:#fff;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  .steps li b{color:#20424a}
+
+  a.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;
+    padding:9px 16px;border-radius:8px;font-size:13.5px;margin:6px 8px 6px 0}
+  a.btn:hover{background:var(--brand2)}
+  a.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+
+  .wire{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .wire .pin{background:#eef4f5;border:1px solid #cfe0e2;border-radius:8px;padding:8px 12px;font-size:13px}
+  .wire .pin b{color:var(--brand)}
+
+  .price-total{background:#eef7f4;border:1px dashed var(--ok-line);border-radius:10px;
+    padding:12px 16px;margin-top:10px;font-weight:600;color:#0f6f52}
+
+  footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;line-height:2}
+
+  @media print{
+    body{background:#fff;font-size:12px}
+    header.hero{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    section{box-shadow:none;break-inside:avoid}
+    nav.toc{display:none}
+    a.btn{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="tag">ESP32-S3 · 路线 B 省钱自搓</span>
+  <h1>赛博鱼缸 DIY 完整教程</h1>
+  <p>一块小屏 + 一枚分光棱镜，像素鱼看着像悬在透明方块里。本教程基于开源项目 <b>pocket-reef V30</b> 官方资料整理，从买件、接线、烧录到摆棱镜，照着做就能点亮。</p>
+  <div class="meta">
+    <span>主控：ESP32-S3 N16R8</span>
+    <span>屏幕：1.54″ ST7789 240×240</span>
+    <span>预算：约 55–70 元</span>
+    <span>更新：2026-12-22</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <b>目录</b>
+  <ol>
+    <li><a href="#s1">原理：它到底是个啥</a></li>
+    <li><a href="#s2">购物清单（BOM）</a></li>
+    <li><a href="#s3">接线对照表 ⭐</a></li>
+    <li><a href="#s4">网页烧录步骤</a></li>
+    <li><a href="#s5">配网与玩法</a></li>
+    <li><a href="#s6">分光棱镜怎么买怎么放</a></li>
+    <li><a href="#s7">常见问题排查</a></li>
+    <li><a href="#s8">进阶版与资源链接</a></li>
+    <li><a href="#s9">这套硬件还能玩什么</a></li>
+    <li><a href="#s10">用按钮切换场景</a></li>
+    <li><a href="#s11">实做：编译环境 + 四键固件</a></li>
+  </ol>
+</nav>
+
+<section id="s1">
+  <h2><span class="n">1</span>原理：它到底是个啥</h2>
+  <p>不是透明屏，也不是真全息。屏幕平躺播<b>黑底游鱼动画</b>，立在屏幕前的 <b>45° 半透半反分光棱镜</b>把亮的鱼反射到你眼前、把黑色透射掉——鱼就"浮"在方块里了。这是舞台魔术里用了上百年的<b>佩珀尔幻象</b>。</p>
+  <div class="box ok"><span class="t">核心三件套</span>开发板（跑动画）+ 屏幕（显示画面）+ 棱镜（制造悬浮感）。屏幕只是"画"，棱镜才是"缸"。</div>
+  <p>国外原版 <b>pocket-tank</b> 把 1430 万参数的小模型塞进 S3，鱼的行为是当场"想"出来的；国内这份 <b>pocket-reef</b> 是独立实现，玩法完整且免费，更适合自搓。</p>
+
+  <h3>投喂是什么原理？（棱镜不参与）</h3>
+  <div class="box warn"><span class="t">常见误解</span>"碰一下缸盖就撒饲料"看着像棱镜在投喂，其实<b>棱镜完全不参与投喂</b>——它只负责把画面折成悬浮的。投喂是纯软件：<b>触发信号 → 屏幕动画 → 鱼群行为</b>三步。</div>
+  <table>
+    <tr><th>环节</th><th>做什么</th></tr>
+    <tr><td>① 触发信号</td><td>触摸屏幕 / 实体按键 / 敲击机身（振动传感器感应），只是通知程序"该投喂了"</td></tr>
+    <tr><td>② 屏幕动画</td><td>程序在屏幕坐标里生成饲料粒子，逐帧下落、沉底——纯绘制，没有东西真的掉下去</td></tr>
+    <tr><td>③ 鱼群行为</td><td>每条鱼按饥饿度、离食物距离、性格参数决定游不游过来，所以有的抢有的不动</td></tr>
+  </table>
+  <p><b>三种触发方式对比</b>：触摸屏幕（点水面，需触摸屏）；实体按键（短按投喂键，<b>你的按键模块可用</b>）；敲击机身（振动传感器感应，需另加模块）。微雪固件进棱镜模式后会暂停触控、改用按键或敲击投喂——这正是"棱镜能投喂"错觉的来源：两者只是恰好装在一起。</p>
+  <div class="box ok"><span class="t">你的配置</span>非触摸屏 + 按键模块 → 用<b>实体按键投喂</b>（K3 短按）即可。想要"敲缸盖投喂"就再加个几块钱的振动传感器模块接空闲 GPIO；触摸投喂需要触摸屏，你的屏不支持。</div>
+
+  <h3>敲击投喂：振动传感器怎么买怎么用</h3>
+  <p>想实现"敲一下缸盖就撒饲料"，只需加一块 <b>SW-420 振动传感器模块</b>（几块钱），接三根线即可。</p>
+  <table>
+    <tr><th>项目</th><th>怎么选</th></tr>
+    <tr><td>搜索词</td><td><span class="hi">SW-420 振动传感器模块</span>（淘宝/拼多多）</td></tr>
+    <tr><td>型号</td><td><b>SW-420 模块</b>，别买 0.3 元的裸元件——要带电路板的</td></tr>
+    <tr><td>板载</td><td>必须有 <b>LM393 比较器 + 蓝色电位器 + LED 指示灯</b>，信号干净、可调灵敏度、不接单片机也能看灯调试</td></tr>
+    <tr><td>引脚</td><td>直针 3 脚（VCC / GND / DO），杜邦线母头直接插</td></tr>
+    <tr><td>价格</td><td>3–5 元一块，多买两块备用</td></tr>
+  </table>
+  <div class="box warn"><span class="t">下单前确认</span>问客服"是不是<b>带 LM393 和灵敏度电位器的 SW-420 模块</b>"，防止发成裸开关或 SW-18010P（另一款，逻辑不同）。</div>
+  <p><b>接线</b>（杜邦线母对母直插）：VCC→3V3（红线）、GND→GND（黑线）、DO→<b>GPIO18</b>（信号线；14–17 已给按键，8–12 被屏幕占用，18 是干净空闲脚）。</p>
+  <div class="box warn"><span class="t">接线两个坑</span>① <b>引脚顺序别照抄</b>——不同厂家 VCC/GND/DO 排列顺序不一样，认板子上的<b>丝印字</b>按字接，接反电源会烧模块；② <b>4 脚版多出的 AO 悬空不接</b>，那是模拟输出，数字读取用不上，只接 VCC/GND/DO 三根。</div>
+  <div class="box ok"><span class="t">先验证再写代码</span>上电看模块 LED：电源灯亮=供电正常；用手敲模块、另一颗灯闪一下=传感器工作正常。这步过了再用串口读 <code>digitalRead(18)</code> 确认电平逻辑，最后才接投喂动画。</div>
+  <div class="box warn"><span class="t">必须先做的动作</span>不同厂家模块电平逻辑相反——有的静止低、震动高，有的反过来。接好后<b>先用串口打印 <code>digitalRead(18)</code>，敲两下看数值怎么变</b>，再决定代码判断 HIGH 还是 LOW。跳过这步就会出现"怎么敲都没反应"或"一直误触发"。</div>
+  <p><b>调试</b>：用十字螺丝刀边敲边转蓝色电位器，找到"放着不误报、轻敲就触发"的临界点。太灵敏则桌面震动、走路都会触发；太钝则敲了没反应。模块用热熔胶粘在缸体内壁，贴硬壳比软壳灵敏。</p>
+  <pre><code>const int VIB_PIN = 18;
+unsigned long lastHit = 0;
+
+void loop() {
+  // 敲击检测：先串口确认是 HIGH 还是 LOW 触发
+  if (digitalRead(VIB_PIN) == HIGH &amp;&amp; millis() - lastHit &gt; 1000) {
+    lastHit = millis();
+    feedFish();          // 调用投喂动画
+  }
+  // ...原来的 K1-K4 按键检测照旧
+}</code></pre>
+  <div class="box warn"><span class="t">1000ms 间隔别省</span>敲一下模块会连续抖动输出一串脉冲，不加间隔一次敲击会撒十几把饲料。</div>
+
+  <h3>有没有自带振动感应的型号？（不用外接传感器）</h3>
+  <p>分两层看，别混淆：</p>
+  <table>
+    <tr><th>层次</th><th>结论</th></tr>
+    <tr><td><b>ESP32 芯片</b></td><td class="red">全系都没有。ESP32 / S2 / S3 / C2 / C3 / C5 / C6 / H2 / P4 的规格表里只有电容触摸，没有任何一款内置加速度计/振动传感器</td></tr>
+    <tr><td><b>成品开发板</b></td><td>有一批板载六轴 IMU（可敲击检测）：微雪 Touch-AMOLED-1.75C/2.16/2.41/1.64、Touch-LCD-1.54/1.69/3.49、M5Stack M5StickC/CoreS3 等，用的是 QMI8658 / MPU6886 / BMI270</td></tr>
+  </table>
+  <p>微雪 TermTank 固件的"轻敲机身顶部投喂"就是靠板载 IMU 实现的，这也是固件只适配微雪那几款板的原因——散件板刷进去也没法敲。</p>
+  <div class="box ok"><span class="t">对你的建议</span>换板走这条路不划算：那些带屏+IMU 的成品板一百多到两百多，而你已有 N16R8 散件板，加一块 <b>3–5 元的 SW-420</b> 就能实现一样的敲击投喂。想一步到位就改走路线 A 买微雪成品板，但那是另一套玩法，与自搓路线是两条路。</div>
+
+  <h3>别搞混：GitHub 开源项目 ≠ 敲击投喂</h3>
+  <div class="box warn"><span class="t">关键澄清</span>"敲机身投喂"是<b>微雪 TermTank 固件</b>（微雪固件社区，编码 WS-6QQRKPXD）的特性，只适配微雪自己的带屏板；<b>不是 GitHub 上的开源项目</b>。你教程主项目 <b>pocket-reef 才是 GitHub 的</b>，走散件路线、用<b>按键投喂</b>，没有敲击功能。</div>
+  <table>
+    <tr><th>项目</th><th>来源</th><th>投喂方式</th><th>板子</th></tr>
+    <tr><td>pocket-reef</td><td>GitHub（本教程主项目）</td><td>实体按键</td><td>N16R8 散件，约 30 元</td></tr>
+    <tr><td>TermTank</td><td>微雪固件社区</td><td>触摸 / <b>敲机身</b></td><td>微雪 4 款带屏板</td></tr>
+    <tr><td>pocket-tank</td><td>GitHub 国外原版（AI）</td><td>点击 / 按键</td><td>微雪 AMOLED 板</td></tr>
+  </table>
+  <p><b>微雪 TermTank 适配板价格</b>（参考行情，实时以店铺为准）：</p>
+  <table>
+    <tr><th>板型号</th><th>屏幕</th><th>参考价</th></tr>
+    <tr><td>ESP32-S3-Touch-LCD-1.54</td><td>1.54″ 方屏</td><td>约 87–110 元（最便宜入门）</td></tr>
+    <tr><td>ESP32-S3-Touch-LCD-3.49 V2</td><td>3.49″ 长条</td><td>约 184 元（必须 V2，Rev1.1 丝印）</td></tr>
+    <tr><td>ESP32-S3-Touch-AMOLED-1.75C</td><td>1.75″ 圆屏</td><td>约 176–182 元，带 CNC 壳约 238 元</td></tr>
+    <tr><td>ESP32-S3-Touch-AMOLED-2.16</td><td>2.16″ 方屏</td><td>约 190 元（带壳+电池套餐）</td></tr>
+  </table>
+  <p class="ts">以上为裸板/套餐价，棱镜（40mm 一百多）和外壳另算。</p>
+</section>
+
+<section id="s2">
+  <h2><span class="n">2</span>购物清单（BOM）</h2>
+  <table>
+    <tr><th>部件</th><th>规格（照这个买）</th><th>参考价</th><th>避坑</th></tr>
+    <tr><td>开发板</td><td><span class="hi">ESP32-S3 N16R8</span><br>16MB Flash + 8MB OPI PSRAM</td><td>30–35 元</td><td class="red">后缀必须是 N16R8，别买 8MB 版</td></tr>
+    <tr><td>屏幕</td><td><span class="hi">1.54″ ST7789 SPI 240×240</span><br>8 针，不需触摸</td><td>9–15 元</td><td class="red">别换成 320×240 触摸屏或 1.3″ OLED，要么黑屏要么不支持（详见下方说明）</td></tr>
+    <tr><td>分光棱镜</td><td>5:5 半透半反 45°<br><span class="hi">25.4mm 或 30mm</span></td><td>13–16 元</td><td class="red">别买"直角棱镜"，那是不透光的照妖镜</td></tr>
+    <tr><td>杜邦线</td><td>母对母 21cm 若干（8 根起）</td><td>2 元</td><td>免焊，够长好接线</td></tr>
+    <tr><td>数据线</td><td>能传数据的 USB-C<br>电脑 USB-A 口买 A 转 C，Type-C 口买 C to C</td><td>几元</td><td class="red">先拿手机插电脑判断能否传数据（详见烧录章节）</td></tr>
+    <tr><td>外壳</td><td>3D 打印或亚克力方块</td><td>几元</td><td>可选，先点亮再考虑</td></tr>
+  </table>
+  <div class="price-total">合计约 55–70 元（开发板 + 屏 + 棱镜 + 线）</div>
+  <div class="box warn"><span class="t">1.3 寸 OLED 能不能用？不能</span>
+    常见的 1.3″ OLED 是 <b>SH1106/SSD1306 驱动、128×64 长条、单色</b>（蓝或白），跟本项目的 240×240 方形彩屏是两码事：
+    ① <b>形状不对</b>——2:1 长条画不出方形鱼缸；② <b>单色</b>——没有彩色像素鱼；③ <b>固件明确不支持</b>——pocket-reef 官方写明"不适用于 SSD1306 OLED"，且驱动库完全不同（U8g2 vs Adafruit ST7789）。
+    真想用 OLED 自己写代码练手另说，但照本教程做赛博鱼缸，<b>老老实实买 1.54″ ST7789 240×240</b>，也就 9–15 元，别为省几块钱踩坑。
+  </div>
+  <div class="box warn"><span class="t">下单顺序很关键</span>先买<b>开发板 + 屏幕</b>，烧录成功、屏幕点亮后，再买<b>棱镜和外壳</b>。顺序反了，固件刷不通的话棱镜就白买了。</div>
+</section>
+
+<section id="s3">
+  <h2><span class="n">3</span>接线对照表 ⭐（最容易出错）</h2>
+  <p>下表是 <b>pocket-reef V30 官方</b>在 ESP32-S3 N16R8 + 1.54″ ST7789 上实机验证的接线。<span class="red">换项目就要换接线，混搭必黑屏。</span></p>
+  <table>
+    <tr><th>屏幕丝印</th><th>接到 ESP32-S3</th><th>说明</th></tr>
+    <tr><td>GND</td><td>GND</td><td>共地，必须接 GND</td></tr>
+    <tr><td>VCC</td><td><span class="hi">3V3</span></td><td class="red">3.3V 供电，不要接 5V</td></tr>
+    <tr><td>BL（背光）</td><td><span class="hi">3V3</span></td><td>可与 VCC 共用 3V3</td></tr>
+    <tr><td>SCL / SCK</td><td><span class="hi">GPIO12</span></td><td>SPI 时钟</td></tr>
+    <tr><td>SDA / MOSI</td><td><span class="hi">GPIO11</span></td><td>SPI 数据</td></tr>
+    <tr><td>RST</td><td><span class="hi">GPIO8</span></td><td>屏幕复位</td></tr>
+    <tr><td>DC</td><td><span class="hi">GPIO9</span></td><td>数据/命令选择</td></tr>
+    <tr><td>CS</td><td><span class="hi">GPIO10</span></td><td>SPI 片选</td></tr>
+  </table>
+  <div class="wire">
+    <div class="pin">GND → <b>GND</b></div>
+    <div class="pin">VCC → <b>3V3</b></div>
+    <div class="pin">BL → <b>3V3</b></div>
+    <div class="pin">SCL → <b>GPIO12</b></div>
+    <div class="pin">SDA → <b>GPIO11</b></div>
+    <div class="pin">RST → <b>GPIO8</b></div>
+    <div class="pin">DC → <b>GPIO9</b></div>
+    <div class="pin">CS → <b>GPIO10</b></div>
+  </div>
+  <div class="box warn"><span class="t">接线三条铁律</span>
+    ① <b>断电操作</b>，接完逐根核对再通电。<br>
+    ② 这里的 <b>SDA/SCL 是 SPI 信号，不是 I²C</b>。<br>
+    ③ 禁区引脚别碰：GPIO0（BOOT）、19/20（USB）、33–37（PSRAM 占用）、45/46（启动配置）。<br>
+    ④ 面包板每 5 孔一组才导通，两侧电源轨中间是断的——用万用表量最省心。
+  </div>
+</section>
+
+<section id="s4">
+  <h2><span class="n">4</span>网页烧录步骤（免装环境）</h2>
+  <ol class="steps">
+    <li><b>接好屏幕</b>，用能传数据的 USB-C 线连接开发板的 <b>UART</b> 接口（不是 USB 口）与电脑。</li>
+    <li><b>装好串口驱动</b>：CH343 或 CP210x（看板上USB转串口芯片型号）。装完重插，设备管理器里能看到 COM 口。</li>
+    <li>电脑用 <b>Chrome 或 Edge</b> 打开烧录页 <code>gmchenn-sys.github.io/pocket-reef/</code>，点"连接串口"→ 选 COM 口 → 开始烧录。</li>
+    <li>镜像约 5MB，<b>1–3 分钟</b>正常，中途别拔线。新板可勾选"擦除数据"，<b>更新旧鱼缸时不要勾</b>，否则生物归属会丢。</li>
+    <li>卡住就按住 <b>BOOT</b> → 短按 RST → 松开 BOOT；烧完只按 RST 或断电重插即可正常启动。</li>
+  </ol>
+  <div class="box warn"><span class="t">数据线到底要不要另买？先判断</span>
+    把线一头插手机、一头插电脑：<b>手机弹出"传输文件/仅充电"选择，或电脑"此电脑"出现手机图标 → 能用</b>；插上只有充电、电脑没反应 → 只能充电，需另买。
+    买法：搜 <code>USB-C 数据线 1米</code>，电脑 USB-A 口买 <b>A 转 C</b>、Type-C 口买 <b>C to C</b>，几块钱，写明"支持数据传输"，1 米内为佳。手机原装线也能用。
+  </div>
+  <div class="box warn"><span class="t">浏览器只认 Chrome / Edge</span>Safari、Firefox 调不动串口。认不到 COM 口：先装 CH343/CP210x 驱动，再怀疑线；板上有两个口时烧录插 <b>UART</b> 那个。iPhone Safari 只用来玩鱼缸，不用来烧录。</div>
+</section>
+
+<section id="s5">
+  <h2><span class="n">5</span>配网与玩法</h2>
+  <ol class="steps">
+    <li>烧录完成后，手机连接热点 <b>PocketReef</b>，密码 <code>Reef-258614</code>。</li>
+    <li>手机浏览器打开 <code>http://192.168.4.1/</code>，出现 Windows 98 风格的控制台页面。</li>
+    <li>把手机放在<b>实体屏幕右侧</b>，网页保持前台——靠近时打开跨屏通道，鱼能游到手机里，手机里的鱼也能"回家"。</li>
+    <li>点击手机里的生物让它<b>转身</b>；点击空白处<b>撒鱼食</b>，鱼会逐颗追吃（螃蟹也会上来吃）。</li>
+  </ol>
+  <div class="box ok"><span class="t">实体屏幕上的玩法</span>点水面投喂、双击"敲玻璃"、看鱼孵化长大。V30 会把生物归属保存在开发板 NVS 里，<b>支持存档</b>——但别随意清除 Safari 网站数据，清了认不回旧身份。</div>
+  <p>跨屏靠近判断用的是 <b>Wi-Fi 信号强度（RSSI）</b>，只是估算，不是厘米级触碰传感器；手、方向、外壳遮挡都会影响触发，页面里可以记录一个常用摆放位置。</p>
+</section>
+
+<section id="s6">
+  <h2><span class="n">6</span>分光棱镜怎么买怎么放</h2>
+  <h3>买什么</h3>
+  <p>搜索词：<code>分光棱镜 5:5 半透半反 45度</code> 或 <code>45°分光镜 5:5</code>，淘宝、拼多多都有。</p>
+  <table>
+    <tr><th>尺寸</th><th>价格</th><th>适配</th><th>说明</th></tr>
+    <tr><td><span class="hi">25.4mm</span></td><td>13–16 元</td><td>1.54″ 屏</td><td>最省钱，丐版方案就用它；比显示区略小，四边轻微裁边</td></tr>
+    <tr><td><span class="hi">30mm</span></td><td><b>20–30 元</b>合理</td><td>1.54″ 屏</td><td><b>推荐</b>，比显示区略大，画面完整覆盖；外壳槽常见 52×52mm</td></tr>
+    <tr><td>40mm</td><td>100 多元</td><td>微雪 2.16″ 大屏</td><td>小屏配它是浪费</td></tr>
+  </table>
+  <p><b>25.4 和 30 到底差在哪：</b>1.54″ 屏的实际显示区是 <b>27.72×27.72mm</b>（方形）。<b>25.4mm</b>（正好 1 英寸）比它略小，棱镜盖不住屏幕四边、会裁掉一点边缘，但网上流行的"36 元丐版"实测能用，鱼集中在中间基本看不出；<b>30mm</b> 比显示区略大，能完整盖住画面、不裁边，所以是主流推荐，代价是贵几块钱、外壳槽要按 30mm 留（有玩家用 52×52mm 槽）。</p>
+  <div class="box ok"><span class="t">怎么选</span>不差这几块钱、想要完整画面 → <b>30mm</b>；极限省钱、接受边缘轻微裁切 → <b>25.4mm</b>。两者光路原理完全一样，都能出悬浮效果，区别只是"窗口"大小和价格。</div>
+  <p><b>30mm 多少钱算合适：</b>20–30 元包邮是正常合理价；15–20 元算捡漏（拼多多多刷）；30–40 元偏贵、能接受但没必要；<b>超过 40 元别买</b>。注意网上会搜到"30×30×30mm 分光棱镜 300–1280 元"的，那是<b>工业级光学棱镜</b>（K9 玻璃、精密镀膜、面型 1/4λ），给实验室仪器用的，性能过剩几十倍，跟本项目用的消费级胶合棱镜不是一回事。按销量排序挑 20–30 元、评价带实拍悬浮效果的店，下单前问客服确认"30×30mm 方形胶合棱镜、5:5 分光比"，别发错成 25.4mm 或薄分光片。</p>
+  <div class="box warn"><span class="t">最容易买错</span>别买成"直角棱镜"或普通三棱镜——光透不过去，到手就是块照妖镜。必须是 <b>5:5 半透半反</b>的方形棱镜，且<b>尺寸照教程标注买</b>，光路对不上就毁效果。</div>
+  <h3>怎么摆</h3>
+  <ul>
+    <li>屏幕平放播黑底动画，棱镜以 <b>45° 斜放</b>在屏幕正前方居中，方向别装反。</li>
+    <li>角度偏差超过 5° 重影就很明显，耐心调到 firmware 菜单里的镜像方向、缩放、亮度合适。</li>
+    <li>3D 打印外壳顶上留方槽卡住棱镜（有玩家用 52×52mm 槽配 30mm 棱镜）。</li>
+    <li>玻璃易碎，运输插拔轻点。只有<b>正面看</b>才像悬空，别指望 360° 裸眼 3D。</li>
+  </ul>
+  <h3>棱镜底座（外壳）哪里来</h3>
+  <div class="box warn"><span class="t">别买光学镜架</span>赛博鱼缸的"底座"不是商品化的光学镜架/棱镜夹持器（那种实验室用的 150–890 元，杀鸡用牛刀、也装不出鱼缸效果），而是<b>3D 打印外壳的一部分</b>——屏幕平躺在底座里，棱镜 45° 斜插在顶部方槽固定。要找的是"赛博鱼缸外壳/棱镜支架"模型，不是单独底座。</div>
+  <table>
+    <tr><th>方案</th><th>怎么做</th><th>花费</th></tr>
+    <tr><td>自己有 3D 打印机</td><td>MakerWorld / 创想云搜模型，免费下 STL 自己打</td><td>耗材几元</td></tr>
+    <tr><td><b>没打印机找代打（推荐）</b></td><td>下载模型 → 淘宝/拼多多搜"3D 打印代打"→ 发 STL，选哑光黑 PLA</td><td>十几到二十几元</td></tr>
+    <tr><td>纯土办法</td><td>亚克力方块开 45° 槽，或纸盒 + 热熔胶/蓝丁胶临时固定</td><td>几元，效果一般</td></tr>
+  </table>
+  <p><b>适配本配置（S3 + 1.54″ + 30mm）的现成模型：</b>创想云「摸鱼饮水机 2.0」（正好 1.54″ 屏 + 30mm 棱镜，源码也开源）、MakerWorld「36 元赛博鱼缸」里有专门的 <b>30mm 棱镜版本</b>外壳打印配置。下载时认准 30mm 版的槽，别下成 25.4 或 50mm 的；外壳选<b>哑光黑</b>吸杂光、悬浮感更干净。顺序仍是先烧录点亮、再打外壳。</p>
+</section>
+
+<section id="s7">
+  <h2><span class="n">7</span>常见问题排查</h2>
+  <table>
+    <tr><th>现象</th><th>大概率原因</th><th>解决</th></tr>
+    <tr><td>屏幕全黑</td><td>供电/接线/型号不对；有的板 5V 焊盘是空的</td><td>万用表量 3V3 和 GND；低头看焊盘是否空焊；核对屏幕是 240×240 ST7789</td></tr>
+    <tr><td>面包板接了不通</td><td>插错孔位</td><td>每 5 孔一组才导通，两侧电源轨中间断的</td></tr>
+    <tr><td>烧录失败</td><td>浏览器不对 / 驱动没装 / 线不能传数据</td><td>换 Chrome/Edge；装 CH343/CP210x；换数据线；按住 BOOT 再烧</td></tr>
+    <tr><td>有画面但没热点</td><td>启动保护回退到纯鱼缸</td><td>运行时按住 BOOT 约 2 秒重试 Wi-Fi；别关欠压保护掩盖供电问题</td></tr>
+    <tr><td>连不上 Wi-Fi</td><td>只支持 2.4GHz</td><td>别连 5G 频段</td></tr>
+    <tr><td>鱼游得乱 / 触摸没用</td><td>屏幕买错型号</td><td>项目就是给普通 SPI 屏做的，触摸屏用不上</td></tr>
+    <tr><td>满格但跨屏通道关</td><td>区分"鱼缸已连接"和"通道已打开"</td><td>连续约 6 秒无确认才因失联关闭；保持网页前台、手机放右侧</td></tr>
+  </table>
+  <div class="box warn"><span class="t">最大的两个坑</span><b>屏幕别换型号</b> + <b>3V3/5V 别接错</b>。避开这俩，基本半小时能点亮。</div>
+</section>
+
+<section id="s8">
+  <h2><span class="n">8</span>进阶版与资源链接</h2>
+  <h3>进阶：Pocket Reef Enhanced（鹿戴马）</h3>
+  <p>想玩<b>天气显示、产卵、声音乐队</b>，可以看这个改进版。硬件多三样：INMP441 麦克风 + MAX98357A 功放 + 三个按键。接线不同，注意别和本教程混用：</p>
+  <table>
+    <tr><th>模块</th><th>接线（本版专用）</th></tr>
+    <tr><td>ST7789</td><td>SCL→GPIO21，SDA→GPIO47，RES→GPIO45，DC→GPIO40，CS→GPIO41，BLK→GPIO42</td></tr>
+    <tr><td>INMP441</td><td>SCK→GPIO5，WS→GPIO4，SD→GPIO6，L/R→GND</td></tr>
+    <tr><td>MAX98357A</td><td>BCLK→GPIO15，LRC→GPIO16，DIN→GPIO7，SD→3V3，GAIN→GND，VIN→5V</td></tr>
+    <tr><td>按键</td><td>上键 GPIO38，中键 GPIO0(BOOT)，下键 GPIO39，另一端均接 GND</td></tr>
+  </table>
+  <p>热点 <code>ReefBand</code> → <code>http://192.168.4.1/</code> 配网。固件 v1.1.2（测试版，2026-12-11）。百度搜"鹿戴马"，在 AI 终端固件市场里找"赛博鱼缸"，当前标价 3.00 绿豆/次。</p>
+
+  <h3>官方资源</h3>
+  <a class="btn" href="https://github.com/gmchenn-sys/pocket-reef" target="_blank">GitHub 项目主页</a>
+  <a class="btn" href="https://gmchenn-sys.github.io/pocket-reef/" target="_blank">网页烧录页</a>
+  <a class="btn ghost" href="https://github.com/gmchenn-sys/pocket-reef/releases/latest" target="_blank">下载稳定固件</a>
+  <a class="btn ghost" href="https://github.com/gmchenn-sys/pocket-reef" target="_blank">FLASHING.md 烧录说明</a>
+  <p style="margin-top:12px">当前稳定版 <b>V30 / REEF_LINK_STABLE_V30</b>。项目更新快，动手前建议先把 README 和固件版本存档。源码编译需 Arduino CLI + esp32:esp32@3.3.10，配置 <code>FlashSize=16M,PSRAM=opi</code>。</p>
+</section>
+
+<section id="s9">
+  <h2><span class="n">9</span>这套硬件还能玩什么</h2>
+  <p>ESP32-S3 N16R8 + 240×240 ST7789 方屏是个很通用的组合，棱镜只是它的一种玩法。下面几个开源项目里，<b>团子精灵的硬件定义和本教程几乎完全一致</b>，不用换板换屏。</p>
+
+  <h3>不靠棱镜：板 + 屏就能玩</h3>
+  <table>
+    <tr><th>项目</th><th>要改动什么</th><th>亮点</th></tr>
+    <tr><td><b>团子精灵 DANGO PET</b><br><span class="ts">固件 v1.9.105</span></td><td>加 3–10 个实体按键；<b>按它的 GPIO 重新接线</b></td><td>目标硬件就是 N16R8 + 240×240 非触摸 ST7789。电子宠物养成、进化、战斗、商店、17 款街机小游戏、RPG 探索，离线可玩，中英文切换。<br><a href="https://gitee.com/leshuity/digipet_-esp32" target="_blank">Gitee 项目主页</a></td></tr>
+    <tr><td>小智桌面 Hub</td><td>配服务端地址 / 语音密钥；接线按它的定义</td><td>1.54 寸 S3 小屏的 7 页桌面：天气时钟、36 组动态表情、音乐、语音聊天、鱼缸、夜景、设置。<br><a href="https://github.com/xinke729/xiaozhi-desk-open-source" target="_blank">GitHub 项目主页</a></td></tr>
+    <tr><td>Emberveil</td><td>PlatformIO 编译；接线按它的定义</td><td>专为 ESP32-S3 + 240×240 ST7789 设计的像素叙事解谜游戏，美术源文件 + 导出脚本全开源，MIT 许可。<br><a href="https://github.com/FSWei/Emberveil" target="_blank">GitHub 项目主页</a></td></tr>
+    <tr><td>Whisper 情侣桌面</td><td>需一台 MQTT 服务器；加单键电容触摸（IO5）</td><td>两台设备互通时间与双城天气，8 种状态图标，摸一下给对方发爱心。<br><a href="https://github.com/EileenClara/Whisper" target="_blank">GitHub 项目主页</a></td></tr>
+  </table>
+
+  <h3>棱镜继续用：悬浮感拉满</h3>
+  <table>
+    <tr><th>玩法</th><th>怎么做</th><th>备注</th></tr>
+    <tr><td><b>悬浮时钟</b></td><td>纯黑底 + 亮色大数字，沿用现有棱镜和外壳</td><td>最经典、代码量最小，改个显示内容就能从鱼缸切过去</td></tr>
+    <tr><td>HoloCubic 复刻</td><td>棱镜 + 小屏 + 陀螺仪（MPU6050），晃一下切 App</td><td>稚晖君开源，社区做了天气、股票、番茄钟、2048、贪吃蛇、电子相框等 20+ App。<a href="https://github.com/peng-zhihui/HoloCubic" target="_blank">GitHub 项目主页</a></td></tr>
+    <tr><td>电子相框 / 动漫 GIF</td><td>用 8MB PSRAM 缓存帧，黑底亮图循环播放</td><td>你的 N16R8 的 PSRAM 正好够用，效果比鱼缸更"出片"</td></tr>
+    <tr><td>双向隐秘显示</td><td>棱镜两侧各放一块屏，面对面两人看到不同内容</td><td>需再加一块屏，适合做桌游提示 / 对战道具</td></tr>
+  </table>
+
+  <div class="box warn"><span class="t">换固件前记住三件事</span>
+    <ol>
+      <li><b>先存档再刷</b>：把当前 pocket-reef 固件和屏幕接线拍照留底，想换回来不用重新查。</li>
+      <li><b>接线全部以目标项目 README 为准</b>：每个项目引脚定义都不同，本教程第 3 章的 SCL=12 那套只对 pocket-reef 有效，混用必黑屏。</li>
+      <li><b>屏幕型号别换</b>：这些项目都是 240×240 ST7789 非触摸；注意 HoloCubic 用的 1.3″ 是 <b>240×240 方屏 OLED</b>，和前面说的 128×64 长条单色 OLED 不是一回事，别混淆。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="s10">
+  <h2><span class="n">10</span>用按钮切换场景</h2>
+  <p>N16R8 板虽然有 33–37 被 8MB OPI PSRAM 占掉，但仍有 <b>25 个干净 GPIO</b>，接三五个按钮绰绰有余。不过"场景切换"有两条完全不同的路，先分清再动手。</p>
+
+  <h3>两种切换方式</h3>
+  <table>
+    <tr><th>方式</th><th>做法</th><th>难度 / 限制</th></tr>
+    <tr><td><b>固件内多页面</b></td><td>刷一个本身带多页的固件，用按键或触摸翻页。例：小智桌面 Hub 的 7 页桌面（已含鱼缸 + 夜景）</td><td>低，但要按它的 GPIO 定义重接；部分页面依赖板载触摸/音频，裸板可能缺功能</td></tr>
+    <tr><td><b>自己写状态机</b></td><td>一个 scene 变量 + 多个绘制函数，按键切换。例：鱼缸 ↔ 时钟 ↔ 相框 ↔ 宠物</td><td>高，要移植各项目的画面代码；各开源固件是独立工程，<b>不能直接拼在一起</b></td></tr>
+  </table>
+
+  <h3>轻触开关怎么买</h3>
+  <p>搜索词：<b>轻触开关 6x6 四脚 直插</b>（或"6x6mm 四脚 直插 按键开关"）。买 100 个装，淘宝/拼多多约 <b>9.9 元包邮</b>，别按个买（单个 0.3–0.6 元不划算）。</p>
+  <table>
+    <tr><th>参数</th><th>选什么</th><th>说明</th></tr>
+    <tr><td>尺寸</td><td>6×6mm</td><td>标准尺寸，面包板孔距正好</td></tr>
+    <tr><td>脚数</td><td>4 脚</td><td>内部两两连通，稳、好插</td></tr>
+    <tr><td>安装方式</td><td><b>直插（DIP）</b></td><td class="red">别买贴片（SMT）——面包板插不进去</td></tr>
+    <tr><td>高度</td><td>4.5 或 5mm</td><td>手感脆；10mm+ 是电磁炉那种，不合适</td></tr>
+    <tr><td>品牌</td><td>随便</td><td>瑞佰昌/誉晟/特加特都行，无需欧姆龙</td></tr>
+  </table>
+  <p>可顺手买几个<b>键帽</b>（搜"6x6 轻触开关 键帽"），几毛一个，套上去手感好、也好分辨三个键。</p>
+
+  <div class="box ok"><span class="t">排针已焊好的板子：改买按键模块</span>裸 6×6 开关脚太细，杜邦线母头插上去松、易接触不良。既然排针焊好了，直接买<b>按键模块</b>——开关焊在小 PCB 上、引出标准 2.54mm 排针，杜邦线母对母一插即稳，连面包板都省了。搜索词 <b>4键独立按键模块</b> 或 <b>轻触按键模块 4路</b>，一块 1–6 元、4 个键够用。引脚多为 VCC/GND/K1–K4，接法：K1/K2/K3 → GPIO 14/15/16，GND → GND，VCC 可悬空，代码仍是 <code>INPUT_PULLUP</code> 按下 LOW。<br><b>避坑</b>：别买三脚"按键传感器模块"（VCC/GND/OUT），那种按下输出高电平、逻辑相反。下单前问客服"是不是无源独立按键、每键独立信号、按下对地导通"。想买单个的搜"轻触按键模块 4脚"。商品页若让选<b>直针/弯针，一律选直针</b>——杜邦线从上方垂直插最顺手；弯针是 90° 横插，只有贴 PCB 平走线、外壳极薄时才用，套鱼缸外壳反而别扭。</div>
+
+  <h3>按键接线（自己写状态机时）</h3>
+  <p>轻触开关一端接 GPIO、一端接 GND，代码里 <code>INPUT_PULLUP</code>，按下读到 LOW。屏幕已占 8/9/10/11/12，按键推荐用 <b>14、15、16、17、18</b>：</p>
+  <div class="box warn"><span class="t">四脚开关内部是两两连通的</span>一侧两脚常通、另一侧两脚常通，按下时两侧才接通。<b>从一侧取一脚接 GPIO，从另一侧取一脚接 GND</b>。这就是按键要跨面包板中间沟槽、错开两行插的原因——插同一行会把内部已连通的两脚短在一起，等于常按。</div>
+  <table>
+    <tr><th>按键</th><th>GPIO</th><th>另一端</th><th>功能</th></tr>
+    <tr><td>上一页</td><td>14</td><td>GND</td><td>scene − 1</td></tr>
+    <tr><td>确认</td><td>15</td><td>GND</td><td>进入 / 动作</td></tr>
+    <tr><td>下一页</td><td>16</td><td>GND</td><td>scene + 1</td></tr>
+  </table>
+  <p>状态机骨架（Arduino）：</p>
+  <pre><code>const int KEY_PREV = 14, KEY_OK = 15, KEY_NEXT = 16;
+int scene = 0;
+unsigned long lastPress = 0;
+
+void setup() {
+  pinMode(KEY_PREV, INPUT_PULLUP);
+  pinMode(KEY_OK,   INPUT_PULLUP);
+  pinMode(KEY_NEXT, INPUT_PULLUP);
+}
+
+void loop() {
+  if (millis() - lastPress &lt; 200) return;   // 消抖 + 防连发
+  if (digitalRead(KEY_PREV) == LOW) {
+    lastPress = millis();
+    scene = (scene + 3) % 4;
+  } else if (digitalRead(KEY_NEXT) == LOW) {
+    lastPress = millis();
+    scene = (scene + 1) % 4;
+  }
+  drawScene(scene);   // 每个场景一个绘制函数
+}</code></pre>
+
+  <div class="box warn"><span class="t">三个必避的坑</span>
+    <ol>
+      <li><b>引脚禁区</b>：26–32 是 Flash、33–37 是 OPI PSRAM（N16R8）、19/20 是 USB、0/3/45/46 是启动配置脚。BOOT（GPIO0）<b>上电时别按住</b>，否则进下载模式。</li>
+      <li><b>棱镜场景必须黑底亮色</b>：白底时钟、彩色相框在棱镜里会被环境光冲淡，悬浮效果大打折扣，建议所有场景都做成黑底高亮风格。</li>
+      <li><b>面包板别单行插四脚按键</b>：中间横向孔是连通的，单行插等于常按；要错开成两行插。</li>
+    </ol>
+  </div>
+  <div class="box ok"><span class="t">建议顺序</span>先把 pocket-reef 点亮 → 加一个按键接 GPIO14 试状态机 → 熟悉后再决定是刷小智桌面 Hub，还是自己堆场景。</div>
+
+  <h3>四个按键的功能设计</h3>
+  <p>核心原则：<b>K1/K2 职能固定，K3/K4 随场景变</b>。用短按/长按复用，4 个键覆盖 8 种操作。</p>
+  <table>
+    <tr><th>键</th><th>短按</th><th>长按</th></tr>
+    <tr><td>K1 · GPIO14</td><td>上一场景</td><td>回首页</td></tr>
+    <tr><td>K2 · GPIO15</td><td>下一场景</td><td>跳到末页</td></tr>
+    <tr><td>K3 · GPIO16</td><td>确认/主动作</td><td>打开设置菜单</td></tr>
+    <tr><td>K4 · GPIO17</td><td>返回/次动作</td><td>息屏</td></tr>
+  </table>
+  <p>K3/K4 短按在各场景内的专属功能：</p>
+  <table>
+    <tr><th>场景</th><th>K3 短按</th><th>K4 短按</th></tr>
+    <tr><td>鱼缸</td><td>投喂</td><td>敲玻璃惊散鱼群</td></tr>
+    <tr><td>悬浮时钟</td><td>12/24 小时切换</td><td>显示秒数</td></tr>
+    <tr><td>电子相框</td><td>下一张</td><td>自动播放开关</td></tr>
+    <tr><td>电子宠物</td><td>喂食 / 互动</td><td>查看状态</td></tr>
+  </table>
+  <p>区分短按/长按（记录按下时刻，松手算时长）：</p>
+  <pre><code>const int KEY[4] = {14, 15, 16, 17};
+unsigned long pressStart[4] = {0};
+const int LONG_MS = 800;   // 超过 800ms 算长按
+
+void loop() {
+  for (int i = 0; i &lt; 4; i++) {
+    if (digitalRead(KEY[i]) == LOW) {
+      if (pressStart[i] == 0) pressStart[i] = millis();
+    } else if (pressStart[i] != 0) {
+      unsigned long held = millis() - pressStart[i];
+      pressStart[i] = 0;
+      if (held &gt; LONG_MS) onLongPress(i);
+      else if (held &gt; 50) onShortPress(i);   // 50ms 滤抖
+    }
+  }
+}
+// onShortPress：K1/K2 直接翻页，K3/K4 按 scene 分派
+// onLongPress：回首页/设置/息屏等全局操作</code></pre>
+  <div class="box warn"><span class="t">两个提醒</span>长按阈值设 <b>800ms</b>，太短（如 300ms）容易把短按误判成长按。第一版先只做 K1/K2 翻页 + K3 投喂，跑通再往 K4 和长按加功能，一次全上调试会很痛苦。</div>
+</section>
+
+<section id="s11">
+  <h2>11 · 实做：编译环境 + 四键振动固件</h2>
+
+  <div class="box warn"><span class="t">先分清"网页固件"和"源码"</span>前面教程用的 <b>pocket-reef 网页烧录</b>，烧的是编译好的 <code>.bin</code>，<b>改不了代码</b>，也不认识你新加的 SW-420。要用振动投喂，必须从源码编译——这一章就是干这个的，环境已在本机搭好。</div>
+
+  <h3>为什么换项目</h3>
+  <p>改用 <b>CyberTank</b>（GitHub 开源，Arduino 单文件结构），比 pocket-reef 好改太多：配置项集中在文件顶部，投喂/存档/重置都是现成函数。已把它改造成<b>适配你的接线 + 四键 + 振动 + 4 套表演 + 6 大场景</b>，并<b>编译验证通过</b>（固件 785781 字节，占 Flash 59%）。</p>
+
+  <h3>四键功能（单场景鱼缸，做成遥控器）</h3>
+  <table>
+    <tr><th>输入</th><th>短按</th><th>长按 3 秒</th></tr>
+    <tr><td><span class="hi">K1 · GPIO14</span></td><td>投喂</td><td>重置鱼缸</td></tr>
+    <tr><td><span class="hi">K2 · GPIO15</span></td><td>① 蹦迪舞（跳跃扭身 + 音符）</td><td><b>打开 6 大场景菜单</b></td></tr>
+    <tr><td><span class="hi">K3 · GPIO16</span></td><td>② 白爱心告白（排心形 + 爱心雨）</td><td>③ 转圈巡游（椭圆队列 + 彩带）</td></tr>
+    <tr><td><span class="hi">K4 · GPIO17</span></td><td>④ 泡泡烟花秀（上浮列队 + 烟花）</td><td>状态面板 开/关</td></tr>
+    <tr><td><span class="hi">SW-420 · GPIO18</span></td><td>敲击投喂（1000ms 防连撒）</td><td>—</td></tr>
+  </table>
+  <div class="box ok"><span class="t">表演怎么运作</span>每套约 9 秒，淡入淡出自动结束并回到正常游动；只叠加视觉姿态与特效，<b>不影响成长、饥饿和存档</b>，表演期间照样能投喂。源码搜 <code>SHOW_DURATION_MS</code> 可调时长，搜 <code>drawShowFx()</code> 可改特效颜色。</div>
+  <h3>6 大场景（K2 长按进入菜单）</h3>
+  <p>菜单打开后背景<b>实时预览</b>：K1 上一个、K3 下一个、K2 确认保存、K4 取消还原，30 秒无操作自动退出。场景存进 NVS，断电不丢。</p>
+  <table>
+    <tr><th>#</th><th>场景</th><th>画面特点</th></tr>
+    <tr><td>1</td><td>水草溪流 STREAM</td><td>深青渐变水体 + 水草/石头/贝壳（默认）</td></tr>
+    <tr><td>2</td><td>珊瑚礁 REEF</td><td>深蓝海水 + 三色分枝珊瑚 + 远景礁丘</td></tr>
+    <tr><td>3</td><td>沉船遗迹 WRECK</td><td>墨绿浑水 + 倾斜船体/桅杆/呼吸舷窗</td></tr>
+    <tr><td>4</td><td>海底火山 VOLCANO</td><td>暗红水体 + 火山锥熔岩口 + 上升火星</td></tr>
+    <tr><td>5</td><td>冰晶洞穴 ICE CAVE</td><td>冰蓝水体 + 顶部冰柱 + 飘雪</td></tr>
+    <tr><td>6</td><td>失落神殿 TEMPLE</td><td>靛紫水体 + 石柱拱门 + 呼吸符文</td></tr>
+  </table>
+  <div class="box warn"><span class="t">敲击没反应</span>代码里搜 <code>VIB_ACTIVE</code>，把 <code>#define VIB_ACTIVE HIGH</code> 改成 <code>LOW</code> 再重新编译——各厂家 SW-420 电平相反。</div>
+
+  <h3>已搭好的环境（无需管理员权限）</h3>
+  <p>全部在 <code>D:/WorkBuddy/2026-12-22-13-39-43/tools/arduino-cli/</code>：绿色版 arduino-cli 1.6.1 + ESP32 核心 2.0.17 + Adafruit GFX/ST7789/BusIO 库。数据都在工作区，不写系统盘。</p>
+
+  <h3>烧录（插上 USB 后先查串口）</h3>
+  <pre><code>cd "D:/WorkBuddy/2026-12-22-13-39-43/tools/arduino-cli"
+./arduino-cli.exe --config-file arduino-cli.yaml board list   # 查 COM 号
+
+# 方式A：合并固件一条命令烧录（COM3 换成你的串口）
+ESPTOOL="D:/WorkBuddy/2026-12-22-13-39-43/tools/arduino-cli/data/packages/esp32/tools/esptool_py/4.5.1/esptool.exe"
+"$ESPTOOL" --chip esp32s3 --port COM3 -b 460800 write_flash 0x0 \
+  "D:/WorkBuddy/2026-12-22-13-39-43/cybertank/赛博鱼缸-四键振动版-合并固件.bin"
+
+# 方式B：改代码后重新编译+上传
+./arduino-cli.exe --config-file arduino-cli.yaml compile \
+  --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,CDCOnBoot=cdc \
+  "D:/WorkBuddy/2026-12-22-13-39-43/cybertank/CyberTank"
+./arduino-cli.exe --config-file arduino-cli.yaml upload \
+  --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,CDCOnBoot=cdc \
+  -p COM3 "D:/WorkBuddy/2026-12-22-13-39-43/cybertank/CyberTank"</code></pre>
+
+  <div class="box ok"><span class="t">文件都在哪</span>改造后源码 <code>cybertank/CyberTank/CyberTank.ino</code>；合并固件 <code>cybertank/赛博鱼缸-四键振动版-合并固件.bin</code>；完整说明 <code>cybertank/改造说明与烧录指南.md</code>（含接线表、三种烧录方式、故障排查）。</div>
+</section>
+
+<footer>
+  本教程基于 pocket-reef 官方 README（V30）及公开资料整理 · 2026-12-22<br>
+  可离线打开 · 打印时自动隐藏按钮和目录 · 项目迭代快，下单前请复核最新 README
+</footer>
+
+</div>
+</body>
+</html>
